@@ -783,7 +783,7 @@ def menu_harmonico():
             calc_harm_base()
         elif opc == '3':
             calc_desequilibrio()
-        elif opc == '5':
+        elif opc == '4':
             calc_frf()
 
 # ==========================================
