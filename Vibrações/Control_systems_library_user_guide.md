@@ -8,10 +8,10 @@ A quick-reference manual for using the `ctrl.tns` library during **Control Syste
 
 At the start of a new Calculator document (in **Problem 1**):
 
-1. **Refresh libraries** (if you just edited `ctrl.tns`): press **`doc > 6: Refresh Libraries`**.
+1. **Refresh libraries** (if you just edited `CtrlSys.tns`): press **`doc > 6: Refresh Libraries`**.
 2. **Create a 1-letter shortcut** so you don't have to type `ctrl\` every time:
    ```text
-   libShortcut("ctrl", "c")
+   libShortcut("CtrlSys", "c")
    ```
 3. **Clear symbolic variables** so they don't hold leftover numbers:
    ```text
