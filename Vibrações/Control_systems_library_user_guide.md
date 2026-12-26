@@ -51,7 +51,7 @@ Translates between time/frequency specifications and 2nd-order parameters. **No 
 #### Inputs
 | Mode (`opt`) | `aa1` | `aa2` | `aa3` |
 | :--- | :--- | :--- | :--- |
-| **`1` (Forward: Specs $\rightarrow$ Targets)** | Max overshoot $M_p$ in `%` (pass `0` if not given) | Max settling time $t_{s,2\%}$ in `s` (pass `0` if not given) | Min bandwidth $f_b$ in `Hz` (pass `0` if not given) |
+| **`1` (Forward: Specs $\rightarrow$ Targets)** | Max overshoot $M_p$ in `\%` (pass `0` if not given) | Max settling time $t_{s,2\%}$ in `s` (pass `0` if not given) | Min bandwidth $f_b$ in `Hz` (pass `0` if not given) |
 | **`2` (Reverse: Params $\rightarrow$ Metrics)** | Damping ratio $\zeta$ | Natural frequency $\omega_n$ in `rad/s` | `0` (unused) |
 
 #### Outputs
