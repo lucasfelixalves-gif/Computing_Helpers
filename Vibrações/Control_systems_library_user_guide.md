@@ -19,7 +19,7 @@ At the start of a new Calculator document (in **Problem 1**):
    ```
 4. **Recommended Settings:** `doc > 7: Settings & Status > 2: Document Settings` $\rightarrow$ **Display Digits: `Float 4` or `Float 5`**. (Angle mode can be **RAD** or **DEG**—all routines handle both automatically.)
 
-> **Note:** On the handheld, the shortcut separator is a backslash (`c\specs(...)`). In some TI-Nspire display modes it renders as a dot (`c.specs(...)`).
+> **Note:** On the handheld, the shortcut separator is a backslash (`c.specs(...)`). In some TI-Nspire display modes it renders as a dot (`c.specs(...)`).
 
 ---
 
@@ -27,25 +27,25 @@ At the start of a new Calculator document (in **Problem 1**):
 
 | What the Exam Asks | Command to Run |
 | :--- | :--- |
-| Convert $M_p\%$, $t_s$, $f_b$ into $\zeta$, $\omega_n$, $\phi_m$ | `c\specs(Mp%, ts2, fbHz, 1, 0)` |
-| Convert $\zeta$, $\omega_n$ into $M_p\%$, $t_s$, $f_b$, $\phi_m$ | `c\specs(z, wn, 0, 2, 0)` |
-| Verify final $M_p\%$, $t_s$, $f_b$, $e_{ss}$, poles of your controller | `c\cl_an(Gc, Gp, 1, 1)` |
-| Get Bode corners, slopes, phase breakpoints, PM & GM | `c\bode_m(Gol, 0, 1)` |
-| Size a Lead, Lag, or frequency-domain PI compensator | `c\comp_f(p1, p2, wc, opt, 1)` |
-| Compute Ziegler-Nichols 1st or 2nd method PID gains | `c\zn(p1, p2, K, opt, 1)` |
-| Discretize PID / PI-D / I-PD or find max $T_s$ from $f_{\max}$ | `c\disc(Kp, Ti, Td, Ts, opt, 1)` |
+| Convert $M_p\%$, $t_s$, $f_b$ into $\zeta$, $\omega_n$, $\phi_m$ | `c.specs(Mp%, ts2, fbHz, 1, 0)` |
+| Convert $\zeta$, $\omega_n$ into $M_p\%$, $t_s$, $f_b$, $\phi_m$ | `c.specs(z, wn, 0, 2, 0)` |
+| Verify final $M_p\%$, $t_s$, $f_b$, $e_{ss}$, poles of your controller | `c.cl_an(Gc, Gp, 1, 1)` |
+| Get Bode corners, slopes, phase breakpoints, PM & GM | `c.bode_m(Gol, 0, 1)` |
+| Size a Lead, Lag, or frequency-domain PI compensator | `c.comp_f(p1, p2, wc, opt, 1)` |
+| Compute Ziegler-Nichols 1st or 2nd method PID gains | `c.zn(p1, p2, K, opt, 1)` |
+| Discretize PID / PI-D / I-PD or find max $T_s$ from $f_{\max}$ | `c.disc(Kp, Ti, Td, Ts, opt, 1)` |
 
 ### Universal Conventions
 * **`verb` (always the last argument):**
   * `0` = **Lean mode** (only the headline answers you need immediately).
   * `1` = **Verbose mode** (prints intermediate steps, extra metrics, and plotting reminders).
-* **`opt = 0` (built-in help):** If you forget what `opt` or the arguments mean in `specs`, `comp_f`, `zn`, or `disc`, pass `0` for `opt` (e.g., `c\comp_f(0,0,0,0,0)`) to print a one-line reminder on screen.
+* **`opt = 0` (built-in help):** If you forget what `opt` or the arguments mean in `specs`, `comp_f`, `zn`, or `disc`, pass `0` for `opt` (e.g., `c.comp_f(0,0,0,0,0)`) to print a one-line reminder on screen.
 
 ---
 
 ## 3. Function-by-Function Reference
 
-### 3.1. `c\specs(aa1, aa2, aa3, opt, verb)`
+### 3.1. `c.specs(aa1, aa2, aa3, opt, verb)`
 Translates between time/frequency specifications and 2nd-order parameters. **No transfer function is needed.**
 
 #### Inputs
@@ -63,13 +63,13 @@ Translates between time/frequency specifications and 2nd-order parameters. **No 
 
 #### Example (Astronaut Exam Q1c: $M_p < 1\%$, $t_{s,2\%} < 200\text{ ms}$, $f_b > 4\text{ Hz}$)
 ```text
-c\specs(1, 0.2, 4, 1, 0)
+c.specs(1, 0.2, 4, 1, 0)
 ```
 Output: `z min = 0.8261`, `wn(ts2) = 24.21`, `wn(fb) = 30.05`, `wn bind = 30.05`, `PM [deg] = 70.90`.
 
 ---
 
-### 3.2. `c\cl_an(ggc, ggp, hh, verb)`
+### 3.2. `c.cl_an(ggc, ggp, hh, verb)`
 Analyzes a closed-loop system and verifies the **actual** achieved performance (including exact numerical $-3\text{ dB}$ bandwidth and exact overshoot when a PI zero is present).
 
 #### Inputs
@@ -95,12 +95,12 @@ Analyzes a closed-loop system and verifies the **actual** achieved performance (
 
 #### Example
 ```text
-c\cl_an(150*(1+1/(0.1*s)), 0.2/s, 1, 1)
+c.cl_an(150*(1+1/(0.1*s)), 0.2/s, 1, 1)
 ```
 
 ---
 
-### 3.3. `c\bode_m(ggol, ww0, verb)`
+### 3.3. `c.bode_m(ggol, ww0, verb)`
 Breaks down any open-loop transfer function into Bode factors, computes exact stability margins, and prepares semi-log plotting variables.
 
 #### Inputs
@@ -122,12 +122,12 @@ Breaks down any open-loop transfer function into Bode factors, computes exact st
 
 #### Example
 ```text
-c\bode_m(40/(s*(s+1)*(s+4)), 0, 1)
+c.bode_m(40/(s*(s+1)*(s+4)), 0, 1)
 ```
 
 ---
 
-### 3.4. `c\comp_f(pp1, pp2, wwc, opt, verb)`
+### 3.4. `c.comp_f(pp1, pp2, wwc, opt, verb)`
 Sizes frequency-domain compensators and stores the resulting transfer function in `gc0`.
 
 #### Inputs
@@ -145,21 +145,21 @@ Sizes frequency-domain compensators and stores the resulting transfer function i
 #### Example (2-Step Lead Design)
 1. Find $\alpha$ and $L_m$ first (pass `wwc = 0`):
    ```text
-   c\comp_f(44, 1.26, 0, 1, 0)
+   c.comp_f(44, 1.26, 0, 1, 0)
    ```
    $\rightarrow$ `alpha = 0.1802`, `Lm [dB] = 7.443`.
 2. Find the frequency $\omega_m$ where $|K G(j\omega_m)|_{\text{dB}} = -7.443\text{ dB}$ (say $\omega_m = 4.5\text{ rad/s}$), then re-run:
    ```text
-   c\comp_f(44, 1.26, 4.5, 1, 1)
+   c.comp_f(44, 1.26, 4.5, 1, 1)
    ```
 3. Immediately verify the compensated system:
    ```text
-   c\bode_m(gc0*gp, 0, 0)
+   c.bode_m(gc0*gp, 0, 0)
    ```
 
 ---
 
-### 3.5. `c\zn(pp1, pp2, kkk, opt, verb)`
+### 3.5. `c.zn(pp1, pp2, kkk, opt, verb)`
 Computes P, PI, and PID parameters using the **1st or 2nd Ziegler-Nichols method**.
 
 #### Inputs
@@ -176,16 +176,16 @@ Computes P, PI, and PID parameters using the **1st or 2nd Ziegler-Nichols method
 #### Examples
 * **1st Method (Appeal Exam Q2c: $L=25$, $T=180$, $\Delta y/\Delta u = 100/1 = 100$):**
   ```text
-  c\zn(25, 180, 100, 1, 1)
+  c.zn(25, 180, 100, 1, 1)
   ```
 * **2nd Method (Normal Exam Q2d: negative-gain cooling valve, $K_u = -3$, $P_u = 16\text{ s}$):**
   ```text
-  c\zn(-3, 16, 0, 2, 1)
+  c.zn(-3, 16, 0, 2, 1)
   ```
 
 ---
 
-### 3.6. `c\disc(kkp, tti, ttd, tts, opt, verb)`
+### 3.6. `c.disc(kkp, tti, ttd, tts, opt, verb)`
 Generates backward-finite-difference digital PID equations (symbolic or numeric) and computes ZOH sampling period bounds.
 
 #### Inputs
@@ -203,11 +203,11 @@ Generates backward-finite-difference digital PID equations (symbolic or numeric)
 #### Examples (Normal Exam Q3b & Q3c)
 * **Symbolic PI-D difference equation:**
   ```text
-  c\disc(kp, ti, td, ts, 2, 1)
+  c.disc(kp, ti, td, ts, 2, 1)
   ```
 * **Max sampling period for $f_{\max} = 100\text{ Hz}$:**
   ```text
-  c\disc(100, 0, 0, 0, 4, 1)
+  c.disc(100, 0, 0, 0, 4, 1)
   ```
 
 ---
@@ -216,7 +216,7 @@ Generates backward-finite-difference digital PID equations (symbolic or numeric)
 
 Never plot inside TI-Basic. Instead, run `cl_an` or `bode_m` on your **Calculator** page, then insert a **Graphs** page in the **same Problem** (`Ctrl + I > 2: Add Graphs`).
 
-### 4.1. Plotting the Exact Step Response (after `c\cl_an`)
+### 4.1. Plotting the Exact Step Response (after `c.cl_an`)
 1. On the Graphs page, type:
    ```text
    f1(x) = yx
@@ -227,7 +227,7 @@ Never plot inside TI-Basic. Instead, run `cl_an` or `bode_m` on your **Calculato
    * `YMin = 0`, `YMax = 1.4` (for a unit-step response)
 3. Use `menu > 6: Analyze Graph > 3: Maximum` to visually confirm peak overshoot and peak time.
 
-### 4.2. Plotting the Exact Semi-Log Bode Diagram (after `c\bode_m`)
+### 4.2. Plotting the Exact Semi-Log Bode Diagram (after `c.bode_m`)
 `bode_m` pre-converts $\omega$ to a logarithmic axis using $\omega = 10^x$, so **$x$ is the exponent of 10**:
 
 | Graph $x$-axis value | $-2$ | $-1$ | $0$ | $1$ | $2$ | $3$ |
@@ -244,7 +244,7 @@ Never plot inside TI-Basic. Instead, run `cl_an` or `bode_m` on your **Calculato
    f2(x) = phx
    ```
    *Suggested window:* `XMin = -1`, `XMax = 3`, `YMin = -270`, `YMax = 0`.
-3. **Closed-loop magnitude (after `c\cl_an`):**
+3. **Closed-loop magnitude (after `c.cl_an`):**
    ```text
    f1(x) = cldbx
    ```
@@ -255,13 +255,13 @@ Never plot inside TI-Basic. Instead, run `cl_an` or `bode_m` on your **Calculato
 ## 5. End-to-End Exam Workflows
 
 ### Workflow A: Analytical Controller Design (Exam Q1c & Q1d)
-1. **Translate specs:** `c\specs(1, 0.2, 4, 1, 0)` $\rightarrow$ get required $\zeta$ and binding $\omega_n$.
+1. **Translate specs:** `c.specs(1, 0.2, 4, 1, 0)` $\rightarrow$ get required $\zeta$ and binding $\omega_n$.
 2. **Solve for controller gains** ($K_p, T_i$ or $K_d$) on paper (or with `solve(...)`) using `z0` and `wn0`.
-3. **Verify final metrics:** `c\cl_an(Gc, Gp, 1, 1)` $\rightarrow$ read off exact `fb`, `Mp%`, `ts2`, and `ess`.
+3. **Verify final metrics:** `c.cl_an(Gc, Gp, 1, 1)` $\rightarrow$ read off exact `fb`, `Mp%`, `ts2`, and `ess`.
 4. **Sanity-check plot:** On Graphs page, plot `f1(x) = yx`.
 
 ### Workflow B: Frequency-Domain Compensation (Exam Q3)
-1. **Inspect uncompensated plant:** `c\bode_m(Gp, 0, 1)` $\rightarrow$ get corners, current $\omega_c$, and PM.
-2. **Size compensator:** `c\comp_f(ph_need, K, wm, 1, 1)` $\rightarrow$ stores controller in `gc0`.
-3. **Verify compensated Bode:** `c\bode_m(gc0*Gp, 0, 0)` $\rightarrow$ confirm new PM and GM.
-4. **Verify closed-loop response:** `c\cl_an(gc0, Gp, 1, 0)` $\rightarrow$ confirm final $M_p\%$, $t_s$, and $f_b$.
+1. **Inspect uncompensated plant:** `c.bode_m(Gp, 0, 1)` $\rightarrow$ get corners, current $\omega_c$, and PM.
+2. **Size compensator:** `c.comp_f(ph_need, K, wm, 1, 1)` $\rightarrow$ stores controller in `gc0`.
+3. **Verify compensated Bode:** `c.bode_m(gc0*Gp, 0, 0)` $\rightarrow$ confirm new PM and GM.
+4. **Verify closed-loop response:** `c.cl_an(gc0, Gp, 1, 0)` $\rightarrow$ confirm final $M_p\%$, $t_s$, and $f_b$.
