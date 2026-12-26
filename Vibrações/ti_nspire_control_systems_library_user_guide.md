@@ -23,9 +23,9 @@ At the start of a new Calculator document (in **Problem 1**):
 
 | What the Exam Asks | Command to Run |
 | :--- | :--- |
-| Convert $M_p\%$, $t_s$, $f_b$ into $\zeta$, $\omega_n$, $\phi_m$ | `c\specs(Mp%, ts2, fbHz, 1, 0)` |
-| Convert $\zeta$, $\omega_n$ into $M_p\%$, $t_s$, $f_b$, $\phi_m$ | `c\specs(z, wn, 0, 2, 0)` |
-| Verify final $M_p\%$, $t_s$, $f_b$, $e_{ss}$, poles of your controller | `c\cl_an(Gc, Gp, 1, 1)` |
+| Convert $`M_p\%`$, $t_s$, $f_b$ into $\zeta$, $\omega_n$, $\phi_m$ | `c\specs(Mp%, ts2, fbHz, 1, 0)` |
+| Convert $\zeta$, $\omega_n$ into $`M_p\%`$, $t_s$, $f_b$, $\phi_m$ | `c\specs(z, wn, 0, 2, 0)` |
+| Verify final $`M_p\%`$, $t_s$, $f_b$, $e_{ss}$, poles of your controller | `c\cl_an(Gc, Gp, 1, 1)` |
 | Get Bode corners, slopes, phase breakpoints, PM & GM | `c\bode_m(Gol, 0, 1)` |
 | Size a Lead, Lag, or frequency-domain PI compensator | `c\comp_f(p1, p2, wc, opt, 1)` |
 | Compute Ziegler-Nichols 1st or 2nd method PID gains | `c\zn(p1, p2, K, opt, 1)` |
@@ -48,7 +48,7 @@ Translates between time/frequency specifications and 2nd-order parameters. **No 
 
 | Mode (`opt`) | `aa1` | `aa2` | `aa3` |
 | :--- | :--- | :--- | :--- |
-| **`1` (Forward: Specs $\rightarrow$ Targets)** | Max overshoot $M_p$ in `%` (pass `0` if not given) | Max settling time $t_{s,2\%}$ in `s` (pass `0` if not given) | Min bandwidth $f_b$ in `Hz` (pass `0` if not given) |
+| **`1` (Forward: Specs $\rightarrow$ Targets)** | Max overshoot $M_p$ in `%` (pass `0` if not given) | Max settling time $`t_{s,2\%}`$ in `s` (pass `0` if not given) | Min bandwidth $f_b$ in `Hz` (pass `0` if not given) |
 | **`2` (Reverse: Params $\rightarrow$ Metrics)** | Damping ratio $\zeta$ | Natural frequency $\omega_n$ in `rad/s` | `0` (unused) |
 
 #### Outputs
@@ -59,7 +59,7 @@ Translates between time/frequency specifications and 2nd-order parameters. **No 
 * **Verbose (`verb=1`):** Also prints `wb/wn`, `wc [rad/s]`, `wb [rad/s]`, `fb [Hz]`, `sigma` ($\zeta\omega_n$), `wd` ($\omega_d$), `Mr` and `Mr [dB]` (resonant peak), `ts(5%)`, and `tp [s]`.
 * **Stored Globals:** `z0`, `wn0`, `pm0`, `wc0`, `wb0`, `fb0`.
 
-#### Example (Astronaut Exam Q1c: $M_p < 1\%$, $t_{s,2\%} < 200\text{ ms}$, $f_b > 4\text{ Hz}$)
+#### Example (Astronaut Exam Q1c: $`M_p < 1\%`$, $`t_{s,2\%} < 200\text{ ms}`$, $f_b > 4\text{ Hz}$)
 
 ```
 c\specs(1, 0.2, 4, 1, 0)
@@ -274,4 +274,4 @@ Never plot inside TI-Basic. Instead, run `cl_an` or `bode_m` on your **Calculato
 1. **Inspect uncompensated plant:** `c\bode_m(Gp, 0, 1)` $\rightarrow$ get corners, current $\omega_c$, and PM.
 2. **Size compensator:** `c\comp_f(ph_need, K, wm, 1, 1)` $\rightarrow$ stores controller in `gc0`.
 3. **Verify compensated Bode:** `c\bode_m(gc0*Gp, 0, 0)` $\rightarrow$ confirm new PM and GM.
-4. **Verify closed-loop response:** `c\cl_an(gc0, Gp, 1, 0)` $\rightarrow$ confirm final $M_p\%$, $t_s$, and $f_b$.
+4. **Verify closed-loop response:** `c\cl_an(gc0, Gp, 1, 0)` $\rightarrow$ confirm final $`M_p\%`$, $t_s$, and $f_b$.
