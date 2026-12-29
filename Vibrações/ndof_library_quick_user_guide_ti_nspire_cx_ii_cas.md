@@ -10,7 +10,10 @@ A practical reference for using the `ndof.tns` library to solve undamped $N$-DOF
    ```ti-basic
    libShortcut("ndof","v")
    ```
-2. **Optimize the visor display & angle mode:** Go to `Doc > Settings > Document Settings`, set **`Display Digits`** to **`Float 4`** or **`Float 5`** (keeps screen outputs compact without losing internal precision), and ensure **`Angle`** is set to **`Radian`**.
+2. **Optimize the visor display & angle mode:** Go to `Doc > Settings > Document Settings`:
+   * Set **`Display Digits`** to **`Float 4`** or **`Float 5`** (compact screen outputs without losing internal precision).
+   * Set **`Angle`** to **`Radian`**.
+   * *(Recommended)* Set **`Exponential Format`** to **`Scientific`** when working with small displacements ($10^{-4}$–$10^{-5}$) so digits are not rounded away.
 3. **Clear symbolic variables** before entering symbolic matrices or force amplitudes:
    ```ti-basic
    DelVar m,k,r,f,t,w
@@ -101,7 +104,7 @@ A practical reference for using the `ndof.tns` library to solve undamped $N$-DOF
 | :---: | :--- | :--- | :--- |
 | **`1`** | **Modal Basis**<br>$\mathbf{F}_0 g(t)$ | Full modal ODE per mode: `M1: dde + w1^2*eta = N1` (or `M1*dde + K1*eta = N1` for `umod`) | `F0`, `M_gen`, `K_gen`, `N0 = UT*F0` |
 | **`2`** | **Harmonic FRF**<br>$\mathbf{F}_0\cos(\omega t)$ | Positive `Poles (w>0)`, rational phasors `Xj(w)`, static intercept `Xj(0)`, and positive interior antiresonances `Zeros (w>0)` | `Z(w)=K-w^2*M`, `det(Z(w))`, frequency breakpoints `brks (w)`, and phase intervals `psi (0/pi)` |
-| **`3`** | **Step Force**<br>$\mathbf{F}_0 u(t)$ (zero ICs) | Modal responses `eta_i(t)`, per-mode physical terms `qj m1`, `qj m2`, and course upper bound `qj_max <=` $\sum_i |u_{j,i}\eta_i^{\max}|$ | `M_gen`, `K_gen`, `N0`, `eta_i_max`, combined `qj(t)`, and static displacement `qj_st` |
+| **`3`** | **Step Force**<br>$\mathbf{F}_0 u(t)$ (zero ICs) | Header `Step: c*(1-cos(w*t))`, `w [rad/s]`, true-sign modal coefficients `eta_c`, physical mode-contribution matrix `q_c (row=q, col=m)`, and course upper bound `qj_max <=` $\sum_i |u_{j,i}\eta_i^{\max}|$ | `M_gen`, `K_gen`, `N0`, `eta_max`, and static displacement `q_st` (from $\mathbf{K}^{-1}\mathbf{F}_0$) |
 | **`4`** | **Periodic / Fourier**<br>*(run `fourier` first)* | Steady-state `qj(t)` + automatic resonance (`RESON!`) and rigid-body DC (`RIGID DC!`) alerts | `w0 [rad/s]`, `M_gen`, `N0`, modal `eta_i(t)` |
 | **`0`** | **Help** | On-screen reminder of `opt` and `verb` values | — |
 
@@ -116,11 +119,13 @@ A practical reference for using the `ndof.tns` library to solve undamped $N$-DOF
     * `x0w`: Column vector of static responses $\overline{X}_j(0)$ (`0` if $\omega=0$ is a pole).
     * `x1w`, `x2w`, `x3w`: Individual response phasors $\overline{X}_1(\omega), \overline{X}_2(\omega), \overline{X}_3(\omega)$ in `w`.
   * **`opt = 3` (Step Force):**
+    * `etac`: Column vector of true-sign modal step coefficients $\mathcal{N}_i/\mathcal{K}_i$ for $\eta_i(t) = c_i(1-\cos\omega_i t)$ (or $\mathcal{N}_i/(2\mathcal{M}_i)$ for rigid-body $t^2$ term).
     * `etad`: Column vector of modal step responses $\eta_i(t)$ in `t`.
     * `etamax`: Column vector of modal peak bounds $\eta_i^{\max} = 2\mathcal{N}_i/\mathcal{K}_i$ (`0` for unbounded rigid-body modes).
+    * `qmc`: $N\times N$ matrix of true-sign physical step coefficients where `qmc[j, i]` multiplies $(1-\cos\omega_i t)$ in $q_j(t)$'s mode-$i$ contribution.
     * `qd`: Column vector of total physical step responses $q_j(t)$ in `t`.
     * `q1d`, `q2d`, `q3d`: Individual physical step responses $q_1(t), q_2(t), q_3(t)$ in `t`.
-    * `qmod`: $N\times N$ matrix where `qmod[j, i]` is mode $i$'s step contribution to coordinate $j$.
+    * `qmod`: $N\times N$ matrix where `qmod[j, i]` is mode $i$'s step contribution expression in `t` for coordinate $j$ (ready for Graphs).
     * `qstd`: Column vector of static displacements $q_{st,j}$.
     * `qmaxd`: Column vector of course upper bounds $\sum_i |u_{j,i}\eta_i^{\max}|$.
   * **`opt = 4` (Periodic / Fourier):**
@@ -176,7 +181,7 @@ v.modal_n(mn,kn,0)
 v.livre(umod,wv,{0.01,0},{0,0},0)
 
 © 4) Harmonic FRF, poles, static intercept & antiresonances
-v.forcada(mn,kn,0,0,{f,0},2,0)
+v.forcada(mn,kn,0,0,{f,0},2,1)
 
 © 5) Modal equations & step response (works with phi or umod)
 v.forcada(mn,kn,phi,wv,{f,m},1,0)
@@ -202,7 +207,56 @@ Insert a Graphs page (`Ctrl + I` $\rightarrow$ `2 Add Graphs`) in the same probl
 
 ---
 
-## 4. Troubleshooting Checklist
+## 4. Worked Exam Use Case — Exercise 2.2 (2-DOF Forced Response)
+
+**System:** Carriage ($M = 3m$) with rolling cylinder ($m = 1\text{ kg}$, $r = 0.5\text{ m}$), springs $k_1 = k$, $k_2 = 2k$, $k_3 = 3k$ ($k = 1000\text{ N/m}$), coordinates $\{q(t)\} = \{x(t), \theta(t)\}^T$, and matrices:
+$$[m] = \begin{bmatrix} 4.0 & 0.5 \\ 0.5 & 0.375 \end{bmatrix}, \qquad [k] = \begin{bmatrix} 1000 & 0 \\ 0 & 1250 \end{bmatrix}$$
+
+### Step 0 — One-Time Setup
+```ti-basic
+libShortcut("ndof","v")
+DelVar f,m,t,w
+mn:=[[4,0.5],[0.5,0.375]]
+kn:=[[1000,0],[0,1250]]
+v.modal_n(mn,kn,0)
+```
+Populates `wv = {15.707, 63.665}`, `umod`, and `phi` in memory.
+
+### Parts (a) & (b) — Harmonic Excitation $\{Q(t)\} = \{F, 0\}^T \cos(\omega t)$
+```ti-basic
+v.forcada(mn,kn,0,0,{f,0},2,1)
+```
+* **Script provides:** `Z(w)`, `Poles (w>0) = {15.707, 63.665}`, rational phasors `x1w`, `x2w`, static intercepts `X1(0) = 1.E-3*f` and `X2(0) = 0`, antiresonance `Zeros (w>0) = {57.735}` for $x$ (`None` for $\theta$), and phase intervals `psi (0/pi)` (`{0, pi, 0, pi}` for $x$ and `{0, pi, 0}` for $\theta$).
+* **Graphs verification:** Plot `x1w|w=x and f=1`, `abs(x1w|w=x and f=1)`, and `when((x1w|w=x and f=1)>=0,0,pi)` over $x \in [0, 80]$ (repeat with `x2w`).
+* **Write by hand:** Harmonic ansatz, Cramer's rule factored form from `Z(w)`, labeled sketches with asymptotes at $\omega_1, \omega_2$ and antiresonance at $\omega_a = 57.74\text{ rad/s}$, plus physical commentary.
+
+### Part (c) — Equations of Motion in Modal Basis
+```ti-basic
+v.forcada(mn,kn,phi,wv,{f,m},1,0)
+```
+* **Script provides:**
+  * `M1: dde + 246.71*eta = 0.4932*f + 0.0526*m`
+  * `M2: dde + 4053.3*eta = 0.2382*f - 1.7881*m`
+* **Write by hand:** Modal transformation $\{q\} = [\Phi]\{\eta\}$, premultiplication by $[\Phi]^T$, and the two decoupled ODEs in $\eta_1(t), \eta_2(t)$ with $f(t), m(t)$.
+
+### Parts (d), (e) & (f) — Step Excitation $\{Q(t)\} = \{F, 0\}^T \mu(t)$ (Zero ICs)
+```ti-basic
+v.forcada(mn,kn,phi,wv,{f,0},3,0)
+```
+*(Use `verb=1` if you also want `eta_max` and `q_st` printed.)*
+* **Script provides:**
+  * `w [rad/s]: {15.707, 63.665}`
+  * `eta_c (col)`: `[[1.999E-3*f], [5.877E-5*f]]` $\rightarrow$ $\eta_i(t) = c_i(1-\cos\omega_i t)$
+  * `q_c (row=q, col=m)`:
+    $$\begin{bmatrix} 9.860\times 10^{-4} F & 1.400\times 10^{-5} F \\ 1.051\times 10^{-4} F & -1.051\times 10^{-4} F \end{bmatrix}$$
+    Read row 1 directly for $x(t)$'s 1st and 2nd mode $(1-\cos\omega_i t)$ terms, and row 2 directly for $\theta(t)$'s 1st and 2nd mode terms (no sign flipping needed).
+  * Course upper bounds: `q1_max <= 2.000E-3*abs(f)` and `q2_max <= 4.203E-4*abs(f)`.
+* **Graphs verification (Part e):** Plot `q1d|t=x and f=1`, `qmod[1,1]|t=x and f=1`, and `qmod[1,2]|t=x and f=1` over $x \in [0, 1]$ (repeat with `q2d`, `qmod[2,1]`, `qmod[2,2]`).
+* **Write by hand:** SDOF step formula $\eta_r(t) = \frac{\phi_{1r}F}{\omega_r^2}(1-\cos\omega_r t)$, modal superposition $\{q\} = \{\phi\}_1\eta_1 + \{\phi\}_2\eta_2$, labeled sketches, and the upper-bound inequality $q_{j,\max} \le \sum_i |\phi_{ji}\eta_i^{\max}|$.
+
+---
+
+## 5. Troubleshooting Checklist
 
 * **`Error: Too many arguments` / old behavior after editing `ndof.tns`:** Make sure you pressed **`Ctrl + B`** on every edited tab, saved `ndof.tns` inside **`MyLib`**, and ran **`Tools > Refresh Libraries`** (or `Doc > 6 Refresh Libraries` on the handheld).
 * **`Run fourier() first!`:** You called `forcada` with `opt=4` before running `v.fourier(...)` in the current document.
